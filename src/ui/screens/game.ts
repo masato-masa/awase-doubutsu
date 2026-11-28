@@ -150,7 +150,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     msg.hidden = false;
   }
   function showFail(): void {
-    if (over) return;
+    if (over || (moves() < lv.limit && validDirs(lv, board).length > 0)) return;
     over = 'fail';
     sfx.fail();
     showMessage('fail');
@@ -181,7 +181,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   };
 
   const onSwipe = (d: Dir): void => {
-    if (over) return;
+    if (over || moves() >= lv.limit) return;
     view.settle();
     const st = step(lv, board, moves(), d, true);
     if (!st) {
