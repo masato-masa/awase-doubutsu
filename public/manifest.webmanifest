@@ -1,0 +1,35 @@
+{
+  "name": "あわせどうぶつ",
+  "short_name": "あわせどうぶつ",
+  "start_url": "/awase-doubutsu/",
+  "scope": "/awase-doubutsu/",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#f6f5ef",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/awase-doubutsu/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/awase-doubutsu/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/awase-doubutsu/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/awase-doubutsu/",
+  "description": "同じどうぶつをあわせて進化させる、出てくる順番が決まった詰めパズル。手数以内に目標のどうぶつを作ろう。",
+  "lang": "ja",
+  "categories": [
+    "games",
+    "puzzle"
+  ]
+}

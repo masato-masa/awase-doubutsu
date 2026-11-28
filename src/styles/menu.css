@@ -1,0 +1,90 @@
+/* ホーム・ステージ選択 */
+.home-screen {
+  text-align: center;
+}
+.home-title {
+  margin-bottom: 4px;
+  font-size: 2.1rem;
+  letter-spacing: 0.06em;
+}
+.home-sub {
+  margin: 0 0 22px;
+}
+.home-hero {
+  margin: 0 auto 14px;
+  width: min(72vw, 270px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border-radius: 22px;
+  background: var(--board);
+  box-shadow: 0 4px 14px rgb(115 80 86 / 0.12);
+}
+.hero-tile {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  animation: hero-pop 520ms cubic-bezier(0.34, 1.7, 0.5, 1) backwards;
+}
+.hero-tile .animal {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes hero-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+.star {
+  color: #e4d9d2;
+}
+.star.on {
+  color: var(--star);
+}
+.level-stars .star {
+  font-size: 0.9rem;
+}
+@media (max-height: 640px) {
+  .home-hero {
+    width: min(54vw, 190px);
+    margin-bottom: 8px;
+    gap: 5px;
+  }
+  .home-sub {
+    margin-bottom: 12px;
+  }
+}
+
+/* ステージ選択: 1 ワールド 5 面を 1 行に */
+.level-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.level-card {
+  min-width: 0;
+  padding: 0;
+  gap: 2px;
+}
+.level-num {
+  font-size: 1.25rem;
+}
+.level-stars {
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+.level-stars .star {
+  font-size: 0.7rem;
+}
+.world-head {
+  gap: 8px;
+}
+.world-name {
+  white-space: nowrap;
+}
+.world-stars {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
