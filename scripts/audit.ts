@@ -23,7 +23,9 @@ import {
   type LevelDef,
 } from '../src/logic.ts';
 import { hintFrom, keyOf, randomRate, solve } from '../src/solver.ts';
-import { PER_WORLD, WORLDS, candidate, mulberry32, scoreOf, seedOf } from './gen-levels.ts';
+import { execFile } from 'node:child_process';
+import { PER_WORLD, WORLDS, mulberry32, scoreOf, seedOf } from './gen-levels.ts';
+import { themeValue } from './themes.ts';
 
 let fails = 0;
 const ok = (cond: boolean, msg: string): void => {
@@ -59,7 +61,7 @@ const eqArr = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => a.length 
 }
 
 // ---- 形 ----
-type Rec = (typeof data)[number]['levels'][number] & { world: number; trial: number; nodes: number; count: number; rate: number; score: number };
+type Rec = (typeof data)[number]['levels'][number] & { world: number; trial: number; nodes: number; count: number; rate: number; score: number; theme: number };
 const all = data.flatMap((w, wi) => w.levels.map((l, k) => ({ ...(l as Rec), wi, k })));
 ok(data.length === WORLDS.length && data.length === 8, `ワールドが 8 つでない: ${data.length}`);
 ok(all.length === 40, `面が 40 でない: ${all.length}`);
@@ -146,8 +148,7 @@ for (const l of all) {
   const fast = solve(lv, levelBoard(lv), 0, l.limit);
   ok(fast.par === l.par && fast.count === l.count && fast.nodes === l.nodes, `${l.id}: ソルバーの結果が記録と違う（${fast.par}/${fast.count}/${fast.nodes}）`);
   const ref = refSolve(lv, l.par);
-  ok(ref.par === l.par && ref.count === l.count, `${l.id}: 別実装と不一致（par ${ref.par}/${l.par}, 最少解 ${ref.count}/${l.count}）`);
-  ok(refSolve(lv, l.par - 1).par === -1, `${l.id}: par - 1 手以内でも作れてしまう`);
+  ok(ref.par === l.par && ref.count === l.count, `${l.id}: 別実装と不一致（par ${ref.par}/${l.par}, 最少解 ${ref.count}/${l.count}）`); // 幅優先は最初に作れた手数で止まるので、par より前に作れていれば par が小さく出て不一致になる
   if (l.par <= 8) {
     nBrute++;
     ok(bruteCount(lv, l.par) === l.count, `${l.id}: 総当たりと最少解の数が不一致`);
@@ -155,18 +156,41 @@ for (const l of all) {
 }
 
 // ---- 再現（シードから同じ面） ----
-let nRepro = 0;
-for (const l of all) {
-  const c = candidate(l.world, l.trial);
-  ok(!!c, `${l.id}: 試行 ${l.trial} から再現できない`);
-  if (!c) continue;
-  nRepro++;
-  const a = c.level;
-  ok(
-    JSON.stringify([a.init, a.spawns, a.target, a.par, a.sol]) === JSON.stringify([l.init, l.spawns, l.target, l.par, l.sol]),
-    `${l.id}: 再現した面が違う`,
+// 深い面は作り直しに時間がかかるので、子プロセスで並列に走らせる（gen-levels.ts --repro ワールド 試行）
+const reproOne = (l: Rec): Promise<string | null> =>
+  new Promise((res) =>
+    execFile(process.execPath, ['--experimental-strip-types', '--no-warnings', new URL('./gen-levels.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), '--repro', String(l.world + 1), String(l.trial)], { maxBuffer: 1 << 24 }, (e, out) =>
+      res(e ? null : out.trim()),
+    ),
   );
-  ok(c.nodes === l.nodes && c.count === l.count && c.rate === l.rate, `${l.id}: 難度の指標が再現しない`);
+let nRepro = 0;
+{
+  const todo = all.slice();
+  const worker = async (): Promise<void> => {
+    for (let l = todo.shift(); l; l = todo.shift()) {
+      const out = await reproOne(l);
+      ok(!!out && out !== 'null', `${l.id}: 試行 ${l.trial} から再現できない`);
+      if (!out || out === 'null') continue;
+      const c = JSON.parse(out) as { level: LevelDef; nodes: number; count: number; rate: number; theme: number };
+      nRepro++;
+      const a = c.level;
+      ok(JSON.stringify([a.init, a.spawns, a.target, a.par, a.sol]) === JSON.stringify([l.init, l.spawns, l.target, l.par, l.sol]), `${l.id}: 再現した面が違う`);
+      ok(c.nodes === l.nodes && c.count === l.count && c.rate === l.rate && c.theme === l.theme, `${l.id}: 難度の指標が再現しない`);
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, worker));
+}
+
+// ---- ワールドの問い・最少解の数 ----
+for (const l of all) {
+  const cfg = WORLDS[l.world]!;
+  const lv = L(l);
+  const th = themeValue(cfg.theme, lv, levelBoard(lv), l.sol, l.par);
+  ok(th === l.theme && th >= cfg.themeMin, `${l.id}: 問い（${cfg.theme}）の値 ${th.toFixed(2)} が記録 ${l.theme.toFixed(2)} と違う／下限 ${cfg.themeMin} に届かない`);
+  const cap = (data[l.wi] as unknown as { countCap: number }).countCap;
+  ok(l.count <= cap && cap <= Math.max(cfg.maxCount, 10), `${l.id}: 最少解が ${l.count} 個（ワールドの上限 ${cap}）`);
+  ok(l.target >= cfg.targets[0] && l.target <= cfg.targets[1], `${l.id}: 目標 ${l.target} がワールドの範囲外`);
+  ok(l.world === l.wi, `${l.id}: ワールドの番号`);
 }
 
 // ---- 難度（指標の再現と単調） ----
@@ -175,7 +199,7 @@ for (const l of all) {
   ok(Math.abs(scoreOf(l.par, l.nodes, l.rate) - l.score) < 1e-9, `${l.id}: 難度の値が指標と合わない`);
   ok(l.score > prev, `${l.id}: 難度が単調でない（${l.score.toFixed(2)} <= ${prev.toFixed(2)}）`);
   prev = l.score;
-  const cfg = WORLDS[l.world]!; // 生成元のワールド（W4 以降は候補をまとめて難度順に割るので、表示のワールドとは限らない）
+  const cfg = WORLDS[l.world]!;
   ok(l.par >= cfg.par[0] && l.par <= cfg.par[1] && l.rows === cfg.rows && l.cols === cfg.cols, `${l.id}: ワールドの設定の範囲外`);
 }
 // 盤の大きさはワールドの順に大きくなる（同じか大きい）
@@ -259,7 +283,7 @@ const rows: string[] = [];
 for (let wi = 0; wi < data.length; wi++) {
   const ls = all.filter((l) => l.wi === wi);
   rows.push(
-    `W${wi + 1} ${data[wi]!.name.padEnd(6, '　')} ${ls[0]!.rows}×${ls[0]!.cols}  par ${ls.map((l) => l.par).join(',')}  目標 ${ls.map((l) => l.target).join(',')}  最少解 ${ls.map((l) => l.count).join(',')}  ノード ${ls.map((l) => l.nodes).join(',')}  でたらめ ${ls.map((l) => `${(l.rate * 100).toFixed(1)}%`).join(',')}`,
+    `W${wi + 1} ${data[wi]!.name.padEnd(6, '　')} ${ls[0]!.rows}×${ls[0]!.cols}  par ${ls.map((l) => l.par).join(',')}  目標 ${ls.map((l) => l.target).join(',')}  最少解 ${ls.map((l) => l.count).join(',')}（上限 ${(data[wi] as unknown as { countCap: number }).countCap}）  問い ${ls.map((l) => l.theme.toFixed(2)).join(',')}  ノード ${ls.map((l) => l.nodes).join(',')}  でたらめ ${ls.map((l) => `${(l.rate * 100).toFixed(1)}%`).join(',')}`,
   );
 }
 console.log(rows.join('\n'));

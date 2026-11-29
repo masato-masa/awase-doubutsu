@@ -1,8 +1,10 @@
 import { ALL_LEVELS } from '../levels.ts';
 import { starsFor } from '../logic.ts';
 
-const KEY = 'awase-doubutsu:v1';
-const KEY_PLAY = 'awase-doubutsu:play:v1';
+// v2: 40 面を作り直した（AD-3/4/6）ので、v1 の進捗（面番号ごとの★・あそびかけ）は引き継がない。
+const KEY = 'awase-doubutsu:v2';
+const KEY_PLAY = 'awase-doubutsu:play:v2';
+const OLD_KEYS = ['awase-doubutsu:v1', 'awase-doubutsu:play:v1'];
 type Rec = { stars: 1 | 2 | 3; best: number };
 
 /** 保存できない環境（プライベートモードなど）でも落ちないように、メモリへ逃がす。 */
@@ -40,6 +42,8 @@ const readObj = <T>(key: string): Record<string, T> => {
     return {};
   }
 };
+
+for (const k of OLD_KEYS) kv.del(k);
 
 export class Progress {
   private data: Record<string, Rec> = readObj<Rec>(KEY);

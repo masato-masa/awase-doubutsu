@@ -246,11 +246,11 @@ export class BoardView {
             { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
             { transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r}px)) scale(0.6) rotate(${Math.random() * 360}deg)`, opacity: 0 },
           ],
-          { duration: 800 + Math.random() * 300, easing: 'cubic-bezier(0.2,0.8,0.3,1)' },
+          { duration: 560 + Math.random() * 200, easing: 'cubic-bezier(0.2,0.8,0.3,1)' },
         ).onfinish = () => c.remove();
       }
     }
-    return 850;
+    return 650;
   }
 
   // ---- 入力 ----

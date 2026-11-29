@@ -95,6 +95,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     q('.moves').textContent = String(moves());
     const l = q('.left');
     l.textContent = `あと ${left} 手`;
+    l.hidden = moves() < lv.par; // ★3 の手数のうちは「てかず」だけ。そのあとから残りの手数を出す（二重に見せない）
     l.classList.toggle('low', left <= 2);
     undoBtn.disabled = history.length === 0;
   };
@@ -140,9 +141,9 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     q('.message-sub').textContent =
       kind === 'clear'
         ? st === 3
-          ? `${moves()} 手。さいたん!`
+          ? ''
           : `${moves()} 手（さいたん ${lv.par} 手で ★3）`
-        : 'ひとつ もどして やりなおそう';
+        : '';
     q('.message-buttons').innerHTML =
       kind === 'clear'
         ? `${next ? '<button class="sheet-btn next-btn" type="button">つぎへ</button>' : ''}<button class="sheet-btn quiet again-btn" type="button">もういちど</button><button class="sheet-btn quiet select-btn" type="button">ステージへ</button>`

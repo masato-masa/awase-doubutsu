@@ -36,10 +36,10 @@ const flatLines = (rows: number, cols: number, dir: Dir): { idx: Int16Array; len
 
 /**
  * from の盤・moves 手目から、maxDepth 手以内に target を作る最少手数を求める。
- * cap: 1 層に持つ盤の数の上限（超えたら打ち切る）。
+ * cap: 1 層に持つ盤の数の上限、maxNodes: 展開する盤の総数の上限（超えたら打ち切る）。
  * 速さのため、盤は平らな配列に詰め、new を避けて展開する（規則は logic.ts の slide / placeSpawn と同じ。audit で突き合わせる）。
  */
-export function solve(lv: Lv, from: Uint8Array, moves: number, maxDepth: number, cap = 2_000_000): Solved {
+export function solve(lv: Lv, from: Uint8Array, moves: number, maxDepth: number, cap = 2_000_000, maxNodes = Infinity): Solved {
   const size = from.length;
   const L = ([0, 1, 2, 3] as Dir[]).map((d) => flatLines(lv.rows, lv.cols, d));
   if (hasTier(from, lv.target)) return { par: 0, count: 1, sol: '', nodes: 0, capped: false };
@@ -63,7 +63,7 @@ export function solve(lv: Lv, from: Uint8Array, moves: number, maxDepth: number,
     let wins = 0;
     let sol = '';
     for (let s = 0; s < nLayer; s++) {
-      nodes++;
+      if (++nodes > maxNodes) return { par: -1, count: 0, sol: '', nodes, capped: true };
       const off = s * size;
       for (let d = 0; d < 4; d++) {
         const { idx, len, n: nl } = L[d]!;
@@ -145,7 +145,7 @@ export function solve(lv: Lv, from: Uint8Array, moves: number, maxDepth: number,
     }
     if (wins) return { par: depth, count: wins, sol, nodes, capped: false };
     if (m === 0) return { par: -1, count: 0, sol: '', nodes, capped: false };
-    if (m > cap) return { par: -1, count: 0, sol: '', nodes, capped: true };
+    if (m > cap || nodes > maxNodes) return { par: -1, count: 0, sol: '', nodes, capped: true };
     boards = nb;
     counts = nc;
     nLayer = m;

@@ -20,7 +20,6 @@
   padding: 8px;
   border-radius: 22px;
   background: var(--board);
-  box-shadow: 0 4px 14px rgb(115 80 86 / 0.12);
 }
 .hero-tile {
   aspect-ratio: 1;
