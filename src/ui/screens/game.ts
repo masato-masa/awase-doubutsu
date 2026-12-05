@@ -39,7 +39,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     <div class="app app-game game-screen">
       <header class="header">
         <div class="header-row">
-          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="もどる">${iconBack()}</button></div>
+          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
           <h1 class="title">ステージ ${lv.id}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
@@ -56,8 +56,8 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
         <div class="toast" hidden></div>
       </div>
       <footer class="footer">
-        <button class="tool undo-btn" type="button" aria-label="ひとつもどす" disabled>${iconUndo()}</button>
-        <button class="tool retry-btn" type="button" aria-label="やりなおし">${iconReset()}</button>
+        <button class="tool undo-btn" type="button" aria-label="一つ戻す" disabled>${iconUndo()}</button>
+        <button class="tool retry-btn" type="button" aria-label="やり直し">${iconReset()}</button>
         <button class="tool hint-btn" type="button" aria-label="ヒント">${iconHint()}</button>
       </footer>
       <div class="overlay game-message" hidden>
@@ -136,18 +136,18 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
 
   function showMessage(kind: 'clear' | 'fail', st = 0): void {
     q('.message-animal').innerHTML = kind === 'clear' ? animalSvg(lv.target) : '';
-    q('.message-title').textContent = kind === 'clear' ? `${NAMES[lv.target]}が できた!` : moves() >= lv.limit ? 'てが たりなかった…' : 'うごけなく なった…';
+    q('.message-title').textContent = kind === 'clear' ? `${NAMES[lv.target]}ができた!` : moves() >= lv.limit ? 'てが足りなかった…' : '動けなくなった…';
     q('.message-stars').innerHTML = kind === 'clear' ? stars(st) : '';
     q('.message-sub').textContent =
       kind === 'clear'
         ? st === 3
           ? ''
-          : `${moves()} 手（さいたん ${lv.par} 手で ★3）`
+          : `${moves()} 手（最短 ${lv.par} 手で ★3）`
         : '';
     q('.message-buttons').innerHTML =
       kind === 'clear'
-        ? `${next ? '<button class="sheet-btn next-btn" type="button">つぎへ</button>' : ''}<button class="sheet-btn quiet again-btn" type="button">もういちど</button><button class="sheet-btn quiet select-btn" type="button">ステージへ</button>`
-        : `<button class="sheet-btn undo-msg-btn" type="button">ひとつ もどす</button><button class="sheet-btn quiet retry-msg-btn" type="button">やりなおし</button>`;
+        ? `${next ? '<button class="sheet-btn next-btn" type="button">次へ</button>' : ''}<button class="sheet-btn quiet again-btn" type="button">もう一度</button><button class="sheet-btn quiet select-btn" type="button">ステージへ</button>`
+        : `<button class="sheet-btn undo-msg-btn" type="button">一つ戻す</button><button class="sheet-btn quiet retry-msg-btn" type="button">やり直し</button>`;
     msg.hidden = false;
   }
   function showFail(): void {
@@ -217,7 +217,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   const doHint = (): void => {
     if (over || hinting) return;
     hinting = true;
-    toast('かんがえ中…', 0);
+    toast('考え中…', 0);
     later(() => {
       hinting = false;
       let dir: Dir | null = null;
@@ -234,14 +234,14 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       }
       sfx.hint();
       if (dir === null) {
-        toast('ここからは とどかないよ。ひとつ もどそう', 2800);
+        toast('ここからは届かないよ。一つもどそう', 2800);
         undoBtn.classList.remove('pulse');
         void undoBtn.offsetWidth;
         undoBtn.classList.add('pulse');
         return;
       }
       view.showHint(dir);
-      toast(`${DIR_NAMES[dir]}へ。あと ${left} 手で できるよ`, 2600);
+      toast(`${DIR_NAMES[dir]}へ。あと ${left} 手でできるよ`, 2600);
     }, 30);
   };
 

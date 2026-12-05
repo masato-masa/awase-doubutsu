@@ -2,12 +2,12 @@
 // 画面からも、ソルバー・面の生成・audit からも同じ関数を使う（規則の出どころはここだけ）。
 
 export const MAX_TIER = 8;
-export const NAMES = ['', 'ひよこ', 'ねずみ', 'うさぎ', 'ねこ', 'いぬ', 'くま', 'ライオン', 'ぞう'] as const;
+export const NAMES = ['', 'ひよこ', 'ねずみ', 'うさぎ', '猫', 'いぬ', 'くま', 'ライオン', 'ぞう'] as const;
 /** 0 上 / 1 右 / 2 下 / 3 左 */
 export type Dir = 0 | 1 | 2 | 3;
 export const DIR_CHARS = 'URDL';
 export const DIR_ARROWS = ['↑', '→', '↓', '←'] as const;
-export const DIR_NAMES = ['うえ', 'みぎ', 'した', 'ひだり'] as const;
+export const DIR_NAMES = ['うえ', '右', 'した', '左'] as const;
 
 /** 出現: 段階 t のどうぶつが、マス cell へ出る（埋まっていれば行優先で次の空きマス）。 */
 export type Spawn = readonly [tier: number, cell: number];
