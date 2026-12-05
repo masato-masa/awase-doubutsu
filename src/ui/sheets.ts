@@ -24,12 +24,8 @@ function openSheet(body: string, wire?: (root: HTMLElement, close: () => void) =
 
 export function openHelpSheet(): void {
   openSheet(
-    `<h2 class="sheet-title">遊びかた</h2>
-     <ul class="help-list">
-       <li>盤を スワイプ（キーボードは やじるし）すると、どうぶつが ぜんぶ 同じ むきに すべる。同じ どうぶつが ぶつかると、1 つ しんかして 合体する。</li>
-       <li>1 手ごとに、決まった どうぶつが 決まった マスに 1 ぴき でてくる。順番は 毎回 同じ。</li>
-       <li>てかず いないに、目標を つくろう。さいたん手数で ★3、+2 手で ★2。もどすは 何回でも できる。</li>
-     </ul>
+    `<h2 class="sheet-title">遊び方</h2>
+     <ul class="help-list" style="list-style:none;padding-left:0"><li>スワイプで全部の動物が同じ向きに滑り、同じ動物がぶつかると進化して合体します。目標の動物を作ろう。</li></ul>
      <button class="sheet-btn sheet-close" type="button">とじる</button>`,
   );
 }
