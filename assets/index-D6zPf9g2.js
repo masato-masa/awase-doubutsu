@@ -52,7 +52,6 @@
         <div class="home">
           <div class="home-hero" aria-hidden="true">${we()}</div>
           <h1 class="home-title">あわせどうぶつ</h1>
-          <p class="home-sub">同じ動物を合わせてしんか</p>
           <div class="home-buttons">
             <button class="home-btn primary resume-btn" type="button">${r>0?"続きから":"始める"}</button>
             <button class="home-btn select-btn" type="button">ステージを選ぶ</button>
